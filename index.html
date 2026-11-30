@@ -71,8 +71,16 @@ button:disabled{opacity:.55;cursor:wait}
 table{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg);border-radius:12px;overflow:hidden}
 th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:600}
-td button{min-height:36px;font-size:13px;padding:0 10px}
+td button{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
+td:first-child{white-space:nowrap}
 .cl{color:var(--acc);font-weight:700;font-size:12px}
+.rv{display:inline-block;background:var(--warn);color:#fff;font-size:12px;font-weight:700;padding:0 8px;border-radius:99px;margin-left:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.filters input,.filters select{flex:1 1 150px;width:auto}
+a.btn{display:inline-flex;align-items:center;font:600 16px Mukta,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #1f9d55;color:#1f9d55;text-decoration:none}
+.track{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}.track input{flex:1 1 200px;width:auto}
+.tl{list-style:none;padding:0;margin:8px 0 0}.tl li{padding:4px 0 4px 18px;position:relative;font-size:15px}.tl li::before{content:'';position:absolute;left:0;top:12px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.dashhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 details{margin-top:16px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -95,6 +103,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       <div class="chips" id="ex"></div>
       <label for="loc">Locality</label>
       <select id="loc"></select>
+      <p class="note" id="locNote"></p>
       <label for="ph">Photo (optional)</label>
       <input type="file" id="ph" accept="image/*">
       <img id="thumb" class="thumb" alt="Uploaded photo preview">
@@ -123,13 +132,17 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </div></main>
 
 <section class="band dash" aria-label="Ward dashboard"><div class="wrap">
-  <h2>IMC ward officer dashboard</h2>
-  <p class="note" style="margin-top:-6px">Seeded with sample complaints for the demo; your reports are added live.</p>
+  <div class="dashhead"><div><h2>IMC ward officer dashboard</h2>
+  <p class="note" style="margin-top:-6px">Seeded with sample complaints for the demo; your reports are added live and saved in this browser.</p></div>
+  <button type="button" id="reset">Reset demo data</button></div>
+  <form class="track" id="trk"><label for="tid" class="note" style="flex-basis:100%;margin:0">Citizen: track a complaint</label><input type="text" id="tid" placeholder="Ticket ID, e.g. NM-1042"><button type="submit">Track</button></form>
+  <div id="trkOut"></div>
   <div class="kpis" id="kpis"></div>
   <div class="two">
     <div><h2 style="font-size:18px">Open issues by locality</h2><div id="bars"></div>
       <h2 style="font-size:18px;margin-top:20px">By department</h2><div id="dept"></div></div>
     <div><h2 style="font-size:18px">Priority queue</h2>
+      <div class="filters"><input type="text" id="q" placeholder="Search issue or locality" aria-label="Search"><select id="fd" aria-label="Department"></select><select id="fs" aria-label="Status"><option value="">All statuses</option><option>Open</option><option>In progress</option><option>Resolved</option></select></div>
       <table class="stack"><thead><tr><th>ID</th><th>Issue</th><th>Locality</th><th>Dept</th><th>Severity</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
     </div>
   </div>
@@ -138,6 +151,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 <script>
 {
 const LOC=['Vijay Nagar','Palasia','Rajwada','Bhawarkua','Sudama Nagar','Khajrana','Rau','Banganga','Malharganj','Annapurna','MR-10','Scheme 54'];
+const LOC_ALT={'Vijay Nagar':['vijay nagar','vijaynagar','विजय नगर'],'Palasia':['palasia','पलासिया'],'Rajwada':['rajwada','राजवाड़ा'],'Bhawarkua':['bhawarkua','bhanwarkua','bhawarkuan','भंवरकुआं','भंवरकुआ'],'Sudama Nagar':['sudama nagar','सुदामा नगर'],'Khajrana':['khajrana','खजराना'],'Rau':['rau','राऊ'],'Banganga':['banganga','बाणगंगा'],'Malharganj':['malharganj','मल्हारगंज'],'Annapurna':['annapurna','अन्नपूर्णा'],'MR-10':['mr-10','mr 10','mr10'],'Scheme 54':['scheme 54','स्कीम 54']};
+const detectLoc=t=>{t=t.toLowerCase();return LOC.find(l=>LOC_ALT[l].some(a=>/[ऀ-ॿ]/.test(a)?t.includes(a):new RegExp('(^|[^a-z])'+a.replace(/[-]/g,'\\-')+'([^a-z]|$)').test(t)))};
 const DEPTS={
   garbage:{name:'Solid Waste Management',hi:'ठोस अपशिष्ट प्रबंधन',sla:12,kw:['garbage','kachra','kachra','कचरा','कूड़ा','कूड़े','कचरे','kude','kooda','kuda','dustbin','waste','gaadi nahi','गाड़ी नहीं','smell','बदबू','badbu','dump']},
   water:{name:'Water Supply (Narmada)',hi:'जल प्रदाय (नर्मदा)',sla:24,kw:['water','pani','paani','pipe line','line toot','borewell','पानी','nal','नल','pipeline','पाइपलाइन','leak','लीकेज','supply','tanker','गंदा पानी','dirty water']},
@@ -156,17 +171,24 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const sevCol=s=>s>=4?'var(--bad)':s>=3?'var(--warn)':'var(--ok)';
 const sevName=s=>['','Low','Low','Medium','High','Critical'][s];
 let photo=null,seq=1047;
-let T=[
+const now=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const SEED=()=>[
  {id:'NM-1041',text:'Garbage van not coming for 4 days',loc:'Banganga',cat:'garbage',sev:4,status:'Open'},
  {id:'NM-1042',text:'Pipeline leakage near main square',loc:'Rajwada',cat:'water',sev:3,status:'In progress'},
  {id:'NM-1043',text:'Big pothole on MR-10 service road',loc:'MR-10',cat:'road',sev:3,status:'Open'},
  {id:'NM-1044',text:'Street lights off on whole lane',loc:'Annapurna',cat:'light',sev:2,status:'Open'},
  {id:'NM-1045',text:'Sewer chamber overflowing on road',loc:'Malharganj',cat:'drain',sev:4,status:'Open'},
  {id:'NM-1046',text:'Stray dogs chasing school children',loc:'Khajrana',cat:'animal',sev:4,status:'Resolved'}
-];
+].map(t=>({...t,hist:[{s:'Filed',at:'Sample'}].concat(t.status!=='Open'?[{s:'In progress',at:'Sample'}]:[],t.status==='Resolved'?[{s:'Resolved',at:'Sample'}]:[])}));
+let T=SEED();
+try{const sv=JSON.parse(localStorage.getItem('nm_tickets')||'null');if(sv&&Array.isArray(sv.T)&&sv.T.every(t=>t&&DEPTS[t.cat])){T=sv.T;seq=sv.seq||seq}}catch(e){}
+const save=()=>{try{localStorage.setItem('nm_tickets',JSON.stringify({T,seq}))}catch(e){}};
 $('loc').innerHTML=LOC.map(l=>`<option>${esc(l)}</option>`).join('');
 $('ex').innerHTML=EX.map((e,i)=>`<button type="button" class="chip" data-i="${i}">Example ${i+1}</button>`).join('');
-$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=EX[b.dataset.i];$('txt').value=t;const m=LOC.find(l=>t.toLowerCase().includes(l.toLowerCase().split(' ')[0])||(l==='Vijay Nagar'&&t.includes('विजय'))||(l==='Sudama Nagar'&&t.includes('सुदामा')));if(m)$('loc').value=m});
+$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=EX[b.dataset.i];$('txt').value=t;autoLoc()});
+const autoLoc=()=>{const m=detectLoc($('txt').value);if(m){$('loc').value=m;$('locNote').textContent='Locality detected from your text: '+m}else $('locNote').textContent=''};
+$('txt').addEventListener('input',autoLoc);
+$('fd').innerHTML='<option value="">All departments</option>'+Object.entries(DEPTS).map(([k,d])=>`<option value="${k}">${esc(d.name)}</option>`).join('');
 $('pipe').innerHTML=AGENTS.map((a,i)=>`<div class="ag" id="ag${i}"><b>${a[0]}</b><i>${a[1]}</i></div>`).join('');
 try{$('key').value=localStorage.getItem('nm_key')||'';$('model').value=localStorage.getItem('nm_model')||'gemini-2.5-flash'}catch(e){}
 const engineNote=()=>{$('engine').textContent='Engine: '+($('key').value.trim()?'Gemini ('+$('model').value+') with offline fallback':'offline bilingual rules')};
@@ -189,17 +211,18 @@ function offline(text){
   const dm=t.match(/(\d+)\s*(din|दिन|days|day)/);if(dm&&+dm[1]>=3){u+=0.5}
   return{cat:best,sev:Math.max(1,Math.min(5,Math.round(u))),lang:isHindi(text)?'Hindi':(/\b(hai|nahi|ka|ke|pe|wala)\b/.test(t)?'Hinglish':'English'),signals:[...new Set(why)].slice(0,4),confidence:bs?Math.min(0.95,0.6+bs*0.12):0.45,summary:''};
 }
+let gErr='';
 async function gemini(text,loc){
-  const key=$('key').value.trim();if(!key)return null;
+  gErr='';const key=$('key').value.trim();if(!key)return null;
   const prompt=`You triage civic complaints for Indore Municipal Corporation. Complaint (locality ${loc}): """${text}"""
 Return ONLY JSON: {"cat": one of ${Object.keys(DEPTS).join('|')}, "sev": integer 1-5, "lang": "Hindi|Hinglish|English", "signals": [short urgency reasons], "summary": "one-line English summary", "confidence": 0-1}`;
   const parts=[{text:prompt}];if(photo)parts.push({inline_data:{mime_type:photo.mime,data:photo.data}});
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
   try{
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent($('model').value.trim())}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}}),signal:ctl.signal});
-    const j=await r.json();const raw=j.candidates[0].content.parts[0].text;const o=JSON.parse(raw.replace(/```json|```/g,''));
-    if(!DEPTS[o.cat])return null;o.sev=Math.max(1,Math.min(5,parseInt(o.sev)||3));o.signals=Array.isArray(o.signals)?o.signals.slice(0,4):[];return o;
-  }catch(e){return null}finally{clearTimeout(to)}
+    const j=await r.json();if(!r.ok){gErr=(j.error&&j.error.message||('HTTP '+r.status)).slice(0,90);return null}const raw=j.candidates[0].content.parts[0].text;const o=JSON.parse(raw.replace(/```json|```/g,''));
+    if(!DEPTS[o.cat]){gErr='unexpected category';return null}o.confidence=Math.max(0,Math.min(1,Number(o.confidence)||0.8));o.sev=Math.max(1,Math.min(5,parseInt(o.sev)||3));o.signals=Array.isArray(o.signals)?o.signals.slice(0,4):[];return o;
+  }catch(e){gErr=e.name==='AbortError'?'timed out':'network or response error';return null}finally{clearTimeout(to)}
 }
 function draft(r,text,loc,id){
   const d=DEPTS[r.cat];
@@ -214,7 +237,7 @@ $('f').addEventListener('submit',async e=>{
   if(text.length<6){$('txt').focus();$('txt').placeholder='Please describe the problem first';return}
   $('go').disabled=true;AGENTS.forEach((a,i)=>setAg(i,'',a[1]));
   setAg(0,'run','reading…');
-  const g=await gemini(text,loc);const r=g||offline(text);const src=g?'Gemini':'offline engine';
+  const g=await gemini(text,loc);const r=g||offline(text);const src=g?'Gemini':(gErr?'offline engine (Gemini failed: '+gErr+')':'offline engine');r.review=(r.confidence||0)<0.6;
   await wait(350);setAg(0,'done',r.lang+' detected');
   setAg(1,'run','classifying…');await wait(450);setAg(1,'done',DEPTS[r.cat].name.split(' ')[0]+' issue');
   setAg(2,'run','scoring…');await wait(450);setAg(2,'done',sevName(r.sev)+' · '+r.sev+'/5');
@@ -222,12 +245,13 @@ $('f').addEventListener('submit',async e=>{
   setAg(3,'run','routing…');await wait(400);setAg(3,'done',dup?'merged into '+dup.id:'SLA '+DEPTS[r.cat].sla+'h');
   const id='NM-'+(seq++);
   setAg(4,'run','drafting…');await wait(450);const dr=draft(r,text,loc,id);setAg(4,'done','Hindi + English ready');
-  T.unshift({id,text,loc,cat:r.cat,sev:r.sev,status:'Open',cluster:dup?dup.id:null});
-  if(dup)dup.sev=Math.min(5,dup.sev+1);
-  renderTicket(id,r,text,loc,dr,dup,src);renderDash();$('go').disabled=false;
+  T.unshift({id,text,loc,cat:r.cat,sev:r.sev,status:'Open',cluster:dup?dup.id:null,review:r.review,hist:[{s:'Filed',at:now()}]});
+  if(dup){dup.sev=Math.min(5,dup.sev+1);dup.hist=(dup.hist||[]).concat([{s:'Duplicate '+id+' linked, priority raised',at:now()}])}
+  save();
+  renderTicket(id,r,text,loc,dr,dup,src,g);renderDash();$('go').disabled=false;
 });
 let lastDraft=null;
-function renderTicket(id,r,text,loc,dr,dup,src){
+function renderTicket(id,r,text,loc,dr,dup,src,g){
   const d=DEPTS[r.cat];lastDraft=dr;const tk=$('ticket');tk.className='ticket';
   tk.innerHTML=`<div class="stamp">FILED</div>
   <div class="note">Ticket ${esc(id)} · ${esc(src)} · confidence ${Math.round((r.confidence||0.7)*100)}%</div>
@@ -239,11 +263,14 @@ function renderTicket(id,r,text,loc,dr,dup,src){
     <div><small>Locality</small><strong>${esc(loc)}</strong></div>
   </div>
   ${r.signals.length?`<p class="note">Urgency signals: ${r.signals.map(esc).join(', ')}</p>`:''}
+  ${r.review?`<p class="note"><span class="rv">Human review</span> Low confidence — the Router sends this to a ward officer to confirm the department.</p>`:''}
+  ${photo?`<p class="note">Photo evidence attached${g?' and analysed by Gemini':''}.</p>`:''}
   ${dup?`<p class="note"><b class="cl">Cluster detected:</b> similar open complaint ${esc(dup.id)} in ${esc(loc)} — linked and its priority raised.</p>`:''}
   <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-l="hi">हिंदी</button><button type="button" role="tab" aria-selected="false" data-l="en">English</button><button type="button" id="cp">Copy</button></div>
-  <div class="draft" id="dr">${esc(dr.hi)}</div>`;
+  <div class="draft" id="dr">${esc(dr.hi)}</div>
+  <p class="row" style="margin-top:12px"><a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(dr.en)}">Share on WhatsApp</a><span class="note">Track it any time with ID ${esc(id)}</span></p>`;
   let cur='hi';
-  tk.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.l;tk.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$('dr').textContent=lastDraft[cur]}));
+  tk.querySelectorAll('[role=tab]').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.l;tk.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$('dr').textContent=lastDraft[cur];$('wa').href='https://wa.me/?text='+encodeURIComponent(lastDraft[cur])}));
   $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastDraft[cur]);$('cp').textContent='Copied'}catch(e){$('cp').textContent='Select text to copy'}});
 }
 function renderDash(){
@@ -256,10 +283,15 @@ function renderDash(){
   const bars=(arr)=>{const mx=Math.max(1,...arr.map(a=>a[1]));return arr.length?arr.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span><i style="width:${v/mx*100}%"></i></span><span>${v}</span></div>`).join(''):'<p class="note">No open issues.</p>'};
   $('bars').innerHTML=bars(by(t=>t.loc));
   $('dept').innerHTML=bars(by(t=>DEPTS[t.cat].name.split(' (')[0]));
-  const sorted=[...T].sort((a,b)=>(a.status==='Resolved')-(b.status==='Resolved')||b.sev-a.sev);
-  $('tb').innerHTML=sorted.map(t=>`<tr><td>${esc(t.id)}${t.cluster?`<br><span class="cl">↳ ${esc(t.cluster)}</span>`:''}</td><td>${esc(t.text)}</td><td>${esc(t.loc)}</td><td>${esc(DEPTS[t.cat].name)}</td><td><span class="sev" style="background:${sevCol(t.sev)}">${t.sev}</span></td><td><button type="button" data-id="${esc(t.id)}">${esc(t.status)}</button></td></tr>`).join('');
+  const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,fs=$('fs').value;
+  const sorted=[...T].filter(t=>(!q||(t.text+' '+t.loc).toLowerCase().includes(q))&&(!fd||t.cat===fd)&&(!fs||t.status===fs)).sort((a,b)=>(a.status==='Resolved')-(b.status==='Resolved')||b.sev-a.sev);
+  $('tb').innerHTML=sorted.map(t=>`<tr><td>${esc(t.id)}${t.cluster?`<br><span class="cl">↳ ${esc(t.cluster)}</span>`:''}${t.review?`<br><span class="rv">Review</span>`:''}</td><td>${esc(t.text)}</td><td>${esc(t.loc)}</td><td>${esc(DEPTS[t.cat].name)}</td><td><span class="sev" style="background:${sevCol(t.sev)}">${t.sev}</span></td><td><button type="button" data-id="${esc(t.id)}">${esc(t.status)}</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No complaints match these filters.</td></tr>';
 }
-$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T.find(x=>x.id===b.dataset.id);const S=['Open','In progress','Resolved'];t.status=S[(S.indexOf(t.status)+1)%3];renderDash()});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T.find(x=>x.id===b.dataset.id);const S=['Open','In progress','Resolved'];t.status=S[(S.indexOf(t.status)+1)%3];t.hist=(t.hist||[]).concat([{s:t.status==='Open'?'Reopened':t.status,at:now()}]);save();renderDash()});
+['q','fd','fs'].forEach(k=>$(k).addEventListener('input',renderDash));
+$('reset').addEventListener('click',()=>{T=SEED();seq=1047;try{localStorage.removeItem('nm_tickets')}catch(e){}$('trkOut').innerHTML='';renderDash()});
+$('trk').addEventListener('submit',e=>{e.preventDefault();const id=$('tid').value.trim().toUpperCase();const t=T.find(x=>x.id===id);
+  $('trkOut').innerHTML=t?`<div class="kpi" style="margin-bottom:18px"><strong style="font-size:20px">${esc(t.id)} · ${esc(t.status)}</strong><small>${esc(t.text)} — ${esc(t.loc)} · ${esc(DEPTS[t.cat].name)} · resolve within ${DEPTS[t.cat].sla} hours</small><ul class="tl">${(t.hist||[]).map(h=>`<li>${esc(h.s)} <span class="note">${esc(h.at)}</span></li>`).join('')}</ul></div>`:`<p class="note" style="margin-bottom:18px">No complaint found with ID ${esc(id||'—')}.</p>`});
 renderDash();
 }
 </script>

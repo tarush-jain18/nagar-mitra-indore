@@ -13,10 +13,19 @@ Municipal grievance desks receive large volumes of unstructured, multilingual co
 | Listener | Detects language (Hindi / Hinglish / English) and intent |
 | Classifier | Issue type: garbage, water, roads, streetlights, drainage, encroachment, stray animals |
 | Prioritiser | Urgency score 1–5 from risk signals (live wire, accident, school, hospital, days pending, disease risk) |
-| Router | Assigns the IMC department + SLA; merges duplicates in the same locality and raises their priority |
+| Router | Assigns the IMC department + SLA; merges duplicates in the same locality and raises their priority; flags low-confidence cases for human review |
 | Drafter | Writes the formal complaint in Hindi and English |
 
-Plus a **ward officer dashboard**: open complaints, high/critical count, average SLA, merged duplicates, issues by locality and department, and a priority queue with status tracking.
+Plus a **ward officer dashboard**: open complaints, high/critical count, average SLA, merged duplicates, issues by locality and department, and a priority queue with search, department/status filters and status tracking.
+
+### More features
+- **Locality auto-detection** from the complaint text (English and Hindi names of Indore localities)
+- **Human-review flag**: low-confidence classifications are routed to a ward officer to confirm
+- **Citizen tracking**: look up any ticket ID to see its status timeline (filed, duplicates linked, in progress, resolved)
+- **WhatsApp share** of the drafted complaint
+- **General (Ward Office)** department for issues outside the seven core categories
+- Tickets saved in the browser, with a one-click **Reset demo data**
+- Clear fallback notice if Gemini fails (bad key, timeout), so the demo never breaks
 
 ## AI engine
 - **Offline bilingual rule engine** (default) — works with no key and no internet, so demos never fail.
@@ -50,3 +59,6 @@ WhatsApp intake, ward-level heatmap on a real map, public response-time scorecar
 HTML, CSS, vanilla JavaScript, Web Speech API (hi-IN voice input), Google Gemini API.
 
 Dashboard sample complaints are illustrative demo data.
+
+## Benchmark (offline engine)
+On 40 sample complaints written by the team (Hindi, Hinglish, English; 7 departments) the offline engine classifies the issue type correctly in 40/40 cases and scores urgency within ±1 level in 40/40. The keyword rules were tuned on this same set, so real-world accuracy will be lower until validated on IMC data.
