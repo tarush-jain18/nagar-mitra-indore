@@ -32,6 +32,11 @@ python3 -m http.server 8000
 ```
 Deploy by uploading `index.html` to any static host (Embarko, Netlify, Vercel, GitHub Pages).
 
+## Demo video
+[Watch the 90-second demo with voiceover](demo/nagar-mitra-demo.mp4)
+
+Live site: https://tarush-jain18.github.io/nagar-mitra-indore/
+
 ## Demo script
 1. Click **Example 3** → Run agents → flagged High/Critical for a live-wire risk near a school.
 2. Click **Example 1** and run it twice → the second is detected as a duplicate and clustered.

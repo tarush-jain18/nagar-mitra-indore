@@ -1,0 +1,152 @@
+1
+00:00:00,000 --> 00:00:01,733
+This is Nagar Mitra —
+
+2
+00:00:01,733 --> 00:00:04,211
+an AI civic assistant for Indore,
+
+3
+00:00:04,211 --> 00:00:06,701
+built for the Rise of New India.
+
+4
+00:00:06,701 --> 00:00:09,594
+Every day, the city receives complaints in Hindi,
+
+5
+00:00:09,594 --> 00:00:10,679
+Hinglish and English.
+
+6
+00:00:10,679 --> 00:00:12,878
+They are sorted by hand,
+
+7
+00:00:12,878 --> 00:00:14,577
+urgent dangers wait in line,
+
+8
+00:00:14,577 --> 00:00:18,302
+and the same problem gets reported again and again.
+
+9
+00:00:18,302 --> 00:00:20,110
+Nagar Mitra changes that.
+
+10
+00:00:20,110 --> 00:00:22,300
+Any citizen can simply type their problem,
+
+11
+00:00:22,300 --> 00:00:23,238
+in any language.
+
+12
+00:00:23,238 --> 00:00:23,980
+Here,
+
+13
+00:00:23,980 --> 00:00:28,609
+a resident of Khajrana reports a street light wire hanging near a school.
+
+14
+00:00:28,609 --> 00:00:30,914
+Five AI agents get to work.
+
+15
+00:00:30,914 --> 00:00:33,132
+The Listener understands the language.
+
+16
+00:00:33,132 --> 00:00:35,443
+The Classifier identifies the issue.
+
+17
+00:00:35,443 --> 00:00:37,807
+The Prioritiser scores the risk.
+
+18
+00:00:37,807 --> 00:00:40,072
+The Router picks the right department.
+
+19
+00:00:40,072 --> 00:00:42,279
+And the Drafter writes the complaint.
+
+20
+00:00:42,279 --> 00:00:44,801
+The live wire is flagged as critical,
+
+21
+00:00:44,801 --> 00:00:47,684
+routed to Street Lighting, with a 48-hour deadline.
+
+22
+00:00:47,684 --> 00:00:50,229
+The official complaint is ready instantly,
+
+23
+00:00:50,229 --> 00:00:52,301
+in Hindi, and in English.
+
+24
+00:00:52,301 --> 00:00:52,636
+Now,
+
+25
+00:00:52,636 --> 00:00:57,147
+a citizen in Vijay Nagar reports garbage not collected for three days.
+
+26
+00:00:57,147 --> 00:01:00,631
+Moments later, another resident reports the same problem.
+
+27
+00:01:00,631 --> 00:01:04,127
+Nagar Mitra recognises the duplicate, links the two complaints,
+
+28
+00:01:04,127 --> 00:01:05,681
+and raises the priority,
+
+29
+00:01:05,681 --> 00:01:08,496
+so the city fixes it once,
+
+30
+00:01:08,496 --> 00:01:11,198
+faster. For officials,
+
+31
+00:01:11,198 --> 00:01:12,994
+there's a live ward dashboard:
+
+32
+00:01:12,994 --> 00:01:16,228
+open complaints, critical cases, hotspots by locality and department.
+
+33
+00:01:16,228 --> 00:01:17,665
+And a priority queue,
+
+34
+00:01:17,665 --> 00:01:20,181
+where the most urgent issues come first,
+
+35
+00:01:20,181 --> 00:01:22,901
+tracked from open, to in progress,
+
+36
+00:01:22,901 --> 00:01:24,061
+to resolved.
+
+37
+00:01:24,061 --> 00:01:26,636
+Nagar Mitra. Faster, fairer governance for Indore,
+
+38
+00:01:26,636 --> 00:01:28,842
+ready to scale across Madhya Pradesh.
+
