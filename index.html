@@ -73,6 +73,10 @@ th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-
 th{font-size:13px;color:var(--mut);font-weight:600}
 td button{min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap}
 td:first-child{white-space:nowrap}
+.st{font-weight:700;border-width:1.5px}
+.st-open{background:light-dark(#fdecea,#3a1714);color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f2b8b5,#7a2a24)}
+.st-prog{background:light-dark(#fff4e0,#3a2a0c);color:light-dark(#a15c00,#ffc35c);border-color:light-dark(#f5cf8f,#7a5512)}
+.st-done{background:light-dark(#e6f4ea,#10301c);color:light-dark(#1e7a3c,#7ee2a0);border-color:light-dark(#a8dab5,#1f6b3a)}
 .cl{color:var(--acc);font-weight:700;font-size:12px}
 .rv{display:inline-block;background:var(--warn);color:#fff;font-size:12px;font-weight:700;padding:0 8px;border-radius:99px;margin-left:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -169,6 +173,7 @@ const AGENTS=[['Listener','language + intent'],['Classifier','issue type'],['Pri
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sevCol=s=>s>=4?'var(--bad)':s>=3?'var(--warn)':'var(--ok)';
+const stCls=s=>s==='Resolved'?'st-done':s==='In progress'?'st-prog':'st-open';
 const sevName=s=>['','Low','Low','Medium','High','Critical'][s];
 let photo=null,seq=1047;
 const now=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -285,13 +290,13 @@ function renderDash(){
   $('dept').innerHTML=bars(by(t=>DEPTS[t.cat].name.split(' (')[0]));
   const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,fs=$('fs').value;
   const sorted=[...T].filter(t=>(!q||(t.text+' '+t.loc).toLowerCase().includes(q))&&(!fd||t.cat===fd)&&(!fs||t.status===fs)).sort((a,b)=>(a.status==='Resolved')-(b.status==='Resolved')||b.sev-a.sev);
-  $('tb').innerHTML=sorted.map(t=>`<tr><td>${esc(t.id)}${t.cluster?`<br><span class="cl">↳ ${esc(t.cluster)}</span>`:''}${t.review?`<br><span class="rv">Review</span>`:''}</td><td>${esc(t.text)}</td><td>${esc(t.loc)}</td><td>${esc(DEPTS[t.cat].name)}</td><td><span class="sev" style="background:${sevCol(t.sev)}">${t.sev}</span></td><td><button type="button" data-id="${esc(t.id)}">${esc(t.status)}</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No complaints match these filters.</td></tr>';
+  $('tb').innerHTML=sorted.map(t=>`<tr><td>${esc(t.id)}${t.cluster?`<br><span class="cl">↳ ${esc(t.cluster)}</span>`:''}${t.review?`<br><span class="rv">Review</span>`:''}</td><td>${esc(t.text)}</td><td>${esc(t.loc)}</td><td>${esc(DEPTS[t.cat].name)}</td><td><span class="sev" style="background:${sevCol(t.sev)}">${t.sev}</span></td><td><button type="button" class="st ${stCls(t.status)}" data-id="${esc(t.id)}" title="Click to change status">${esc(t.status)}</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No complaints match these filters.</td></tr>';
 }
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T.find(x=>x.id===b.dataset.id);const S=['Open','In progress','Resolved'];t.status=S[(S.indexOf(t.status)+1)%3];t.hist=(t.hist||[]).concat([{s:t.status==='Open'?'Reopened':t.status,at:now()}]);save();renderDash()});
 ['q','fd','fs'].forEach(k=>$(k).addEventListener('input',renderDash));
 $('reset').addEventListener('click',()=>{T=SEED();seq=1047;try{localStorage.removeItem('nm_tickets')}catch(e){}$('trkOut').innerHTML='';renderDash()});
 $('trk').addEventListener('submit',e=>{e.preventDefault();const id=$('tid').value.trim().toUpperCase();const t=T.find(x=>x.id===id);
-  $('trkOut').innerHTML=t?`<div class="kpi" style="margin-bottom:18px"><strong style="font-size:20px">${esc(t.id)} · ${esc(t.status)}</strong><small>${esc(t.text)} — ${esc(t.loc)} · ${esc(DEPTS[t.cat].name)} · resolve within ${DEPTS[t.cat].sla} hours</small><ul class="tl">${(t.hist||[]).map(h=>`<li>${esc(h.s)} <span class="note">${esc(h.at)}</span></li>`).join('')}</ul></div>`:`<p class="note" style="margin-bottom:18px">No complaint found with ID ${esc(id||'—')}.</p>`});
+  $('trkOut').innerHTML=t?`<div class="kpi" style="margin-bottom:18px"><strong style="font-size:20px">${esc(t.id)} <span class="st ${stCls(t.status)}" style="font-size:15px;padding:2px 10px;border-radius:99px;border-style:solid">${esc(t.status)}</span></strong><small>${esc(t.text)} — ${esc(t.loc)} · ${esc(DEPTS[t.cat].name)} · resolve within ${DEPTS[t.cat].sla} hours</small><ul class="tl">${(t.hist||[]).map(h=>`<li>${esc(h.s)} <span class="note">${esc(h.at)}</span></li>`).join('')}</ul></div>`:`<p class="note" style="margin-bottom:18px">No complaint found with ID ${esc(id||'—')}.</p>`});
 renderDash();
 }
 </script>
