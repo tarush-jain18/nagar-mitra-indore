@@ -139,13 +139,14 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 {
 const LOC=['Vijay Nagar','Palasia','Rajwada','Bhawarkua','Sudama Nagar','Khajrana','Rau','Banganga','Malharganj','Annapurna','MR-10','Scheme 54'];
 const DEPTS={
-  garbage:{name:'Solid Waste Management',hi:'ठोस अपशिष्ट प्रबंधन',sla:12,kw:['garbage','kachra','kachra','कचरा','कूड़ा','kuda','dustbin','waste','gaadi nahi','गाड़ी नहीं','smell','बदबू','badbu','dump']},
-  water:{name:'Water Supply (Narmada)',hi:'जल प्रदाय (नर्मदा)',sla:24,kw:['water','pani','पानी','nal','नल','pipeline','पाइपलाइन','leak','लीकेज','supply','tanker','गंदा पानी','dirty water']},
-  road:{name:'Roads & Potholes',hi:'सड़क एवं गड्ढे',sla:72,kw:['road','sadak','सड़क','pothole','gaddha','गड्ढा','गड्ढे','footpath','speed breaker','डामर']},
+  garbage:{name:'Solid Waste Management',hi:'ठोस अपशिष्ट प्रबंधन',sla:12,kw:['garbage','kachra','kachra','कचरा','कूड़ा','कूड़े','कचरे','kude','kooda','kuda','dustbin','waste','gaadi nahi','गाड़ी नहीं','smell','बदबू','badbu','dump']},
+  water:{name:'Water Supply (Narmada)',hi:'जल प्रदाय (नर्मदा)',sla:24,kw:['water','pani','paani','pipe line','line toot','borewell','पानी','nal','नल','pipeline','पाइपलाइन','leak','लीकेज','supply','tanker','गंदा पानी','dirty water']},
+  road:{name:'Roads & Potholes',hi:'सड़क एवं गड्ढे',sla:72,kw:['road','sadak','sadkon','tree fell','fallen tree','ped gir','पेड़ गिर','सड़क','pothole','gaddha','गड्ढा','गड्ढे','footpath','speed breaker','डामर']},
   light:{name:'Street Lighting',hi:'स्ट्रीट लाइट',sla:48,kw:['streetlight','street light','light','लाइट','बत्ती','andhera','अंधेरा','pole','खंभा','wire','तार','current','करंट']},
-  drain:{name:'Drainage & Sewerage',hi:'नाली एवं सीवरेज',sla:24,kw:['drain','nali','नाली','sewer','सीवर','gutter','गटर','chamber','चेंबर','overflow','jam','waterlogging','जलभराव','पानी भर']},
+  drain:{name:'Drainage & Sewerage',hi:'नाली एवं सीवरेज',sla:24,kw:['drain','nali','naali','mosquito','machhar','macchar','dengue','stagnant','नाली','sewer','सीवर','gutter','गटर','chamber','चेंबर','overflow','jam','waterlogging','जलभराव','पानी भर']},
   encroach:{name:'Encroachment Removal',hi:'अतिक्रमण निरोधक',sla:96,kw:['encroach','atikraman','अतिक्रमण','thela','ठेला','illegal','kabza','कब्जा','parking','पार्किंग','dukan']},
-  animal:{name:'Stray Animal Control',hi:'आवारा पशु नियंत्रण',sla:48,kw:['dog','kutta','कुत्ता','कुत्ते','cow','gaay','गाय','animal','पशु','bandar','monkey']}
+  general:{name:'General (Ward Office)',hi:'सामान्य (वार्ड कार्यालय)',sla:72,kw:['noise','shor','शोर','loud','music','construction','nirman','निर्माण']},
+  animal:{name:'Stray Animal Control',hi:'आवारा पशु नियंत्रण',sla:48,kw:['dead animal','dog','kutta','kutte','कुत्ता','कुत्ते','cow','gaay','गाय','animal','पशु','bandar','monkey']}
 };
 const URG=[['current',2],['करंट',2],['wire',1.5],['तार',1.5],['accident',2],['हादसा',2],['school',1],['स्कूल',1],['hospital',1.5],['अस्पताल',1.5],['bacche','1'],['बच्चे',1],['kaat','2'],['काट',2],['overflow',1],['week',1],['हफ्ते',1],['दिन',0.5],['din',0.5],['days',0.5],['बदबू',0.5],['smell',0.5],['dengue',1.5],['डेंगू',1.5],['मच्छर',1],['flood',1.5],['बुजुर्ग',1],['elderly',1],['रात',0.5],['night',0.5],['गिर',1],['fell',1]];
 const EX=['विजय नगर में 3 दिन से कचरा नहीं उठा, बहुत बदबू आ रही है','Palasia main road pe bada gaddha hai, kal ek scooty wala gir gaya','Khajrana school ke paas street light ka wire latak raha hai, current ka dar hai','सुदामा नगर में नाली ओवरफ्लो हो रही है, मच्छर बढ़ गए हैं'];
@@ -177,12 +178,14 @@ $('mic').addEventListener('click',()=>{
   if(!SR){$('micNote').textContent='Voice input needs Chrome on the deployed site.';return}
   try{const r=new SR();r.lang='hi-IN';r.onresult=e=>{$('txt').value+=($('txt').value?' ':'')+e.results[0][0].transcript};r.onerror=()=>{$('micNote').textContent='Microphone not available here — type instead.'};r.start();$('micNote').textContent='Listening… speak in Hindi or English.'}catch(e){$('micNote').textContent='Microphone not available here — type instead.'}
 });
+const WEAK=['road','sadak','सड़क','water','pani','paani','पानी','light','लाइट'];
+const has=(t,w)=>{w=w.toLowerCase();if(/[ऀ-ॿ]/.test(w))return t.includes(w);return new RegExp('(^|[^a-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)};
 const isHindi=t=>/[ऀ-ॿ]/.test(t);
 function offline(text){
-  const t=text.toLowerCase();let best='garbage',bs=0;
-  for(const[k,d]of Object.entries(DEPTS)){const s=d.kw.filter(w=>t.includes(w.toLowerCase())).length;if(s>bs){bs=s;best=k}}
+  const t=text.toLowerCase();let best='general',bs=0;
+  for(const[k,d]of Object.entries(DEPTS)){const s=d.kw.filter(w=>has(t,w)).reduce((a,w)=>a+(w.includes(' ')?2:WEAK.includes(w)?0.5:1),0);if(s>bs){bs=s;best=k}}
   let u=2;const why=[];
-  for(const[w,v]of URG)if(t.includes(String(w).toLowerCase())){u+=Number(v);why.push(w)}
+  for(const[w,v]of URG)if(has(t,String(w))){u+=Number(v);why.push(w)}
   const dm=t.match(/(\d+)\s*(din|दिन|days|day)/);if(dm&&+dm[1]>=3){u+=0.5}
   return{cat:best,sev:Math.max(1,Math.min(5,Math.round(u))),lang:isHindi(text)?'Hindi':(/\b(hai|nahi|ka|ke|pe|wala)\b/.test(t)?'Hinglish':'English'),signals:[...new Set(why)].slice(0,4),confidence:bs?Math.min(0.95,0.6+bs*0.12):0.45,summary:''};
 }
