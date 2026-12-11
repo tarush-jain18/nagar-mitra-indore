@@ -65,9 +65,10 @@ Dashboard sample complaints are illustrative demo data.
 ## Benchmark (offline engine)
 On 40 sample complaints written by the team (Hindi, Hinglish, English; 7 departments) the offline engine classifies the issue type correctly in 40/40 cases and scores urgency within ±1 level in 40/40. The keyword rules were tuned on this same set, so real-world accuracy will be lower until validated on IMC data.
 
-## Author
+## Authors
 
-Built by [Tarush Jain](https://github.com/tarush-jain18).
+- [Tarush Jain](https://github.com/tarush-jain18)
+- [Tanishka Singh](https://github.com/Tanscode24)
 
 ## License
 
