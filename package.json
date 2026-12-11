@@ -1,0 +1,14 @@
+{
+  "name": "nagar-mitra-indore",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Civic complaint triage for Indore (static site + deterministic engine)",
+  "scripts": {
+    "test": "node --test",
+    "eval": "node eval/evaluate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

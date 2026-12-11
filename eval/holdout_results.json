@@ -1,0 +1,175 @@
+{
+  "file": "eval/holdout.jsonl",
+  "n": 40,
+  "category_accuracy": 0.8,
+  "severity_exact": 0.425,
+  "severity_within_1": 0.8,
+  "critical_complaints": 6,
+  "critical_scored_3_or_lower": 4,
+  "per_category": {
+    "garbage": {
+      "support": 5,
+      "precision": 0.833,
+      "recall": 1
+    },
+    "water": {
+      "support": 5,
+      "precision": 1,
+      "recall": 1
+    },
+    "road": {
+      "support": 5,
+      "precision": 0.571,
+      "recall": 0.8
+    },
+    "light": {
+      "support": 5,
+      "precision": 1,
+      "recall": 1
+    },
+    "drain": {
+      "support": 5,
+      "precision": 0.75,
+      "recall": 0.6
+    },
+    "encroach": {
+      "support": 5,
+      "precision": 1,
+      "recall": 0.4
+    },
+    "general": {
+      "support": 5,
+      "precision": 0.571,
+      "recall": 0.8
+    },
+    "animal": {
+      "support": 5,
+      "precision": 1,
+      "recall": 0.8
+    }
+  },
+  "confusion_rows_expected_cols_predicted": {
+    "garbage": {
+      "garbage": 5,
+      "water": 0,
+      "road": 0,
+      "light": 0,
+      "drain": 0,
+      "encroach": 0,
+      "general": 0,
+      "animal": 0
+    },
+    "water": {
+      "garbage": 0,
+      "water": 5,
+      "road": 0,
+      "light": 0,
+      "drain": 0,
+      "encroach": 0,
+      "general": 0,
+      "animal": 0
+    },
+    "road": {
+      "garbage": 0,
+      "water": 0,
+      "road": 4,
+      "light": 0,
+      "drain": 0,
+      "encroach": 0,
+      "general": 1,
+      "animal": 0
+    },
+    "light": {
+      "garbage": 0,
+      "water": 0,
+      "road": 0,
+      "light": 5,
+      "drain": 0,
+      "encroach": 0,
+      "general": 0,
+      "animal": 0
+    },
+    "drain": {
+      "garbage": 1,
+      "water": 0,
+      "road": 1,
+      "light": 0,
+      "drain": 3,
+      "encroach": 0,
+      "general": 0,
+      "animal": 0
+    },
+    "encroach": {
+      "garbage": 0,
+      "water": 0,
+      "road": 1,
+      "light": 0,
+      "drain": 0,
+      "encroach": 2,
+      "general": 2,
+      "animal": 0
+    },
+    "general": {
+      "garbage": 0,
+      "water": 0,
+      "road": 1,
+      "light": 0,
+      "drain": 0,
+      "encroach": 0,
+      "general": 4,
+      "animal": 0
+    },
+    "animal": {
+      "garbage": 0,
+      "water": 0,
+      "road": 0,
+      "light": 0,
+      "drain": 1,
+      "encroach": 0,
+      "general": 0,
+      "animal": 4
+    }
+  },
+  "misclassified": [
+    {
+      "text": "A big tree branch fell across the lane and is blocking ambulances",
+      "expected": "road",
+      "predicted": "general"
+    },
+    {
+      "text": "Sewer water flowing on the road near Malharganj market for three days, terrible smell",
+      "expected": "drain",
+      "predicted": "garbage"
+    },
+    {
+      "text": "Open manhole without cover on the main road, a child almost fell in",
+      "expected": "drain",
+      "predicted": "road"
+    },
+    {
+      "text": "Vendors' carts occupy the whole footpath at Rajwada, pedestrians walk on the road",
+      "expected": "encroach",
+      "predicted": "road"
+    },
+    {
+      "text": "Someone fenced off part of the public park for a private shop",
+      "expected": "encroach",
+      "predicted": "general"
+    },
+    {
+      "text": "thele wale ne gali band kar di, fire brigade nahi aa paayegi",
+      "expected": "encroach",
+      "predicted": "general"
+    },
+    {
+      "text": "dead cow lying near the drain for two days, stinking",
+      "expected": "animal",
+      "predicted": "drain"
+    },
+    {
+      "text": "Old building wall leaning towards the road, could collapse any time",
+      "expected": "general",
+      "predicted": "road"
+    }
+  ]
+}

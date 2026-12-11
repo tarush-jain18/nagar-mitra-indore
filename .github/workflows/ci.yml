@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Syntax check
+        run: node --check engine.js && node --check eval/evaluate.js
+      - name: Unit tests
+        run: node --test
+      - name: Held-out evaluation (report only)
+        run: node eval/evaluate.js > /tmp/report.json && head -c 400 /tmp/report.json
