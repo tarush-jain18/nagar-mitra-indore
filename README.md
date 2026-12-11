@@ -2,6 +2,8 @@
 
 **Track 06 — The Rise of New India (Indore & MP · Civic governance · Clean urban infrastructure)**
 
+**Live demo:** https://tarush-jain18.github.io/nagar-mitra-indore/ · **Video:** [90-second walkthrough](demo/nagar-mitra-demo.mp4)
+
 Nagar Mitra is a multi-agent civic grievance assistant for Indore. Citizens report a problem in **Hindi, Hinglish or English** (text, photo or voice). Five AI agents understand it, classify it, score its urgency, route it to the right Indore Municipal Corporation (IMC) department with a resolution SLA, detect duplicate complaints, and draft the official complaint letter in Hindi and English.
 
 ## Problem
@@ -62,3 +64,11 @@ Dashboard sample complaints are illustrative demo data.
 
 ## Benchmark (offline engine)
 On 40 sample complaints written by the team (Hindi, Hinglish, English; 7 departments) the offline engine classifies the issue type correctly in 40/40 cases and scores urgency within ±1 level in 40/40. The keyword rules were tuned on this same set, so real-world accuracy will be lower until validated on IMC data.
+
+## Author
+
+Built by [Tarush Jain](https://github.com/tarush-jain18).
+
+## License
+
+[MIT](LICENSE)
